@@ -32,6 +32,10 @@ Long-term, the KPart is proposed to KDE (invent.kde.org, KDE review process).
 | Sandboxed file insertion, Sphinx-subset option, error display | `raw` and `include` outside the document's directory are blocked |
 | KDE review, packaging | Accepted on invent.kde.org |
 
+## Open questions
+
+- Math: `QTextBrowser` renders neither MathML nor MathJax, so how the preview shows `math` directives and roles depends on how rstx's HTML writer renders math, which rstx has not decided yet (MathML generated from LaTeX, or leaving it to MathJax). Possible answers for the rich-text view are rendered images, the LaTeX source as a fallback, or the later WebEngine mode.
+
 ## Testing
 
 - Build with CMake against an installed rstx (`cargo cinstall` into a prefix in CI).
