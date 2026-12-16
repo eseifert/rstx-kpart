@@ -40,5 +40,6 @@ Long-term, the KPart is proposed to KDE (invent.kde.org, KDE review process).
 
 ## Testing
 
-- Build with CMake against an installed rstx (`cargo cinstall` into a prefix in CI).
+- Autotests (`ctest`): the renderer (Qt profile, dialects, `raw` and files outside the document's directory refused) and the part loaded as a plugin (files, streams, scrolling, links, images, messages, settings, find), the latter on Qt's offscreen platform.
+- CI builds with warnings as errors and runs the tests in a Fedora container (Ubuntu's runners have no KDE Frameworks 6) against the release archive of the oldest supported rstx, checked against its SHA-256; it also checks REUSE compliance and the workflows with zizmor.
 - Manual check: open an `.rst` file in Kate's Preview sidebar, edit it and watch the preview update; check that `raw` and `include` outside the document's directory are blocked.

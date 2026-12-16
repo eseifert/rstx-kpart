@@ -16,6 +16,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    name: Build and test (Fedora, rstx ${{ matrix.rstx }})
+    runs-on: ubuntu-latest
+    # Ubuntu's runners have no KDE Frameworks 6; Fedora packages them.
+    container: registry.fedoraproject.org/fedora:45@sha256:0005c3654f184a2d37d45c1e9d9ab9e036b810af02b02d689aef0949bcf73b4a
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest release the part supports (RSTX_MIN_VERSION) and its
+          # archive's checksum, from the release's SHA256SUMS.
+          - rstx: 0.4.1
+            sha256: b225f369fd9cea7f663130d28280f692d4a0228d0cfc727ff35722571a5079dd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Qt, KDE Frameworks and the build tools
+        run: >-
+          dnf install -y --setopt=install_weak_deps=False
+          cmake ninja-build gcc-c++ extra-cmake-modules gettext appstream
+          qt6-qtbase-devel kf6-kparts-devel kf6-ki18n-devel kf6-kio-devel kf6-kwidgetsaddons-devel kf6-kconfig-devel
+      - name: Download rstx's C library
+        env:
+          RSTX_VERSION: ${{ matrix.rstx }}
+          RSTX_SHA256: ${{ matrix.sha256 }}
+        run: |
+          archive="rstx-$RSTX_VERSION-x86_64-unknown-linux-gnu"
+          curl -fsSL -o "$RUNNER_TEMP/rstx.tar.gz" "https://github.com/eseifert/rstx/releases/download/v$RSTX_VERSION/$archive.tar.gz"
+          echo "$RSTX_SHA256  $RUNNER_TEMP/rstx.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/rstx.tar.gz" -C "$RUNNER_TEMP"
+          echo "RSTX_PREFIX=$RUNNER_TEMP/$archive" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          PKG_CONFIG_PATH="$RSTX_PREFIX/lib/pkgconfig" cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          cmake --build build
+      - name: Test
+        run: LD_LIBRARY_PATH="$RSTX_PREFIX/lib" ctest --test-dir build --output-on-failure
+
   reuse:
     name: REUSE compliance
     runs-on: ubuntu-latest
@@ -24,3 +63,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+
+  zizmor:
+    name: zizmor (workflow security)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The newest zizmor, failing on any finding; annotations instead of
+      # code scanning, so that it is a check.
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
