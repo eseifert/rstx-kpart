@@ -9,6 +9,7 @@
 
 // part
 #include "rstxbrowserextension.h"
+#include "rstxdocument.h"
 #include "rstxrenderer.h"
 #include "rstxview.h"
 // KF
@@ -23,16 +24,16 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QFile>
+#include <QFileInfo>
 #include <QMenu>
 #include <QMimeData>
 #include <QMimeDatabase>
-#include <QTextDocument>
 #include <QVBoxLayout>
 
 RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData &metaData, Modus modus)
     : KParts::ReadOnlyPart(parent, metaData)
     , m_modus(modus)
-    , m_document(new QTextDocument(this))
+    , m_document(new RstxDocument(this))
     , m_view(new RstxView(m_document, parentWidget))
     , m_browserExtension(new RstxBrowserExtension(this))
 {
@@ -142,6 +143,7 @@ void RstxPart::showSource(const QByteArray &source, const QString &filePath, con
 {
     const RstxRenderer::Result result = RstxRenderer::render(source, filePath, RstxRenderer::Settings());
     m_document->setBaseUrl(baseUrl.adjusted(QUrl::RemoveFilename));
+    m_document->setResourceRoot(filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     if (result.error.isEmpty()) {
         m_document->setHtml(result.html);
     } else {
@@ -234,6 +236,7 @@ void RstxPart::clear()
 {
     m_document->clear();
     m_document->setBaseUrl(QUrl());
+    m_document->setResourceRoot(QString());
 }
 
 void RstxPart::prepareViewStateRestoringOnReload()

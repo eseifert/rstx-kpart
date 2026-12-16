@@ -23,6 +23,8 @@ configure_file(rstxpart.json.in ${CMAKE_CURRENT_BINARY_DIR}/rstxpart.json @ONLY)
 add_library(rstxpart MODULE
     rstxbrowserextension.cpp
     rstxbrowserextension.h
+    rstxdocument.cpp
+    rstxdocument.h
     rstxpart.cpp
     rstxpart.h
     rstxpartfactory.cpp

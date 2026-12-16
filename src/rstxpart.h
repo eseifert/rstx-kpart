@@ -16,9 +16,9 @@
 #include <QUrl>
 
 class RstxBrowserExtension;
+class RstxDocument;
 class RstxView;
 class KPluginMetaData;
-class QTextDocument;
 
 /**
  * A read-only part that shows reStructuredText rendered (after
@@ -71,7 +71,7 @@ private:
     void restoreScrollPosition();
 
     const Modus m_modus;
-    QTextDocument *m_document;
+    RstxDocument *m_document;
     RstxView *m_view;
     RstxBrowserExtension *const m_browserExtension;
     QAction *m_copySelectionAction;

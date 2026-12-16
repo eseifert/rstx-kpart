@@ -10,6 +10,7 @@
 #include <KPluginFactory>
 #include <KPluginMetaData>
 // Qt
+#include <QDir>
 #include <QFile>
 #include <QScrollBar>
 #include <QSignalSpy>
@@ -35,6 +36,8 @@ private Q_SLOTS:
     void fragmentLinksScroll();
     void hoveredLinksAreResolved();
     void browserHostOpensLinks();
+    void imagesOnlyFromDocumentDirectory();
+    void noImagesWithoutLocalFile();
 
 private:
     void load(const QVariantList &args);
@@ -167,6 +170,42 @@ void PartTest::browserHostOpensLinks()
     Q_EMIT view()->anchorClicked(QUrl(QStringLiteral("other.rst")));
     QCOMPARE(spy.count(), 1);
     QCOMPARE(spy.at(0).at(0).toUrl(), QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("other.rst"))));
+}
+
+void PartTest::imagesOnlyFromDocumentDirectory()
+{
+    QVERIFY(QDir(m_dir.path()).mkpath(QStringLiteral("docs")));
+    for (const QString &name : {QStringLiteral("docs/image.png"), QStringLiteral("outside.png")}) {
+        QFile file(m_dir.filePath(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("image");
+    }
+    QVERIFY(QFile::link(m_dir.filePath(QStringLiteral("outside.png")), m_dir.filePath(QStringLiteral("docs/link.png"))));
+    stream("Text.\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("docs/index.rst"))));
+
+    // Images the part refuses are Qt's symbol of a missing image.
+    auto load = [this](const QString &name) {
+        const QVariant resource = view()->document()->resource(QTextDocument::ImageResource, QUrl(name));
+        return resource.userType() == QMetaType::QByteArray ? resource.toByteArray() : QByteArray();
+    };
+    QCOMPARE(load(QStringLiteral("image.png")), QByteArray("image"));
+    QCOMPARE(load(QStringLiteral("./sub/../image.png")), QByteArray("image"));
+    QVERIFY(load(QStringLiteral("../outside.png")).isEmpty());
+    QVERIFY(load(QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("outside.png"))).toString()).isEmpty());
+    QVERIFY(load(QStringLiteral("link.png")).isEmpty());
+    QVERIFY(load(QStringLiteral(".")).isEmpty());
+    QVERIFY(load(QStringLiteral("https://example.org/image.png")).isEmpty());
+}
+
+void PartTest::noImagesWithoutLocalFile()
+{
+    QFile file(m_dir.filePath(QStringLiteral("image.png")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("image");
+    file.close();
+    stream("Text.\n", QUrl(QStringLiteral("https://example.org/index.rst")));
+    const QVariant resource = view()->document()->resource(QTextDocument::ImageResource, QUrl::fromLocalFile(file.fileName()));
+    QCOMPARE(resource.userType(), QMetaType::QImage);
 }
 
 QTEST_MAIN(PartTest)
