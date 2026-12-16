@@ -25,6 +25,8 @@ add_library(rstxpart MODULE
     rstxbrowserextension.h
     rstxdocument.cpp
     rstxdocument.h
+    rstxfindbar.cpp
+    rstxfindbar.h
     rstxpart.cpp
     rstxpart.h
     rstxpartfactory.cpp

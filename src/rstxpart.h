@@ -20,6 +20,7 @@
 class KMessageWidget;
 class KToggleAction;
 class RstxBrowserExtension;
+class RstxFindBar;
 class RstxDocument;
 class RstxView;
 class KPluginMetaData;
@@ -74,6 +75,7 @@ private:
     void readSettings();
     void writeSettings();
     void clear();
+    void enableFind(bool enabled);
     /// Shows why the input was refused, or the problems in the document.
     void showMessages(const QString &error, const QList<RstxRenderer::Diagnostic> &diagnostics);
 
@@ -84,9 +86,13 @@ private:
     RstxDocument *m_document;
     RstxView *m_view;
     KMessageWidget *m_messageWidget;
+    RstxFindBar *m_findBar;
     RstxBrowserExtension *const m_browserExtension;
     QAction *m_copySelectionAction;
     QAction *m_selectAllAction;
+    QAction *m_findAction;
+    QAction *m_findNextAction;
+    QAction *m_findPreviousAction;
     KToggleAction *m_sphinxAction;
     KToggleAction *m_fileInsertionAction;
 

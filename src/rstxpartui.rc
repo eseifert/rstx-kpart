@@ -3,12 +3,16 @@
     SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
     SPDX-License-Identifier: LGPL-2.1-or-later
 -->
-<gui name="rstxpart" version="2" translationDomain="rstxpart">
+<gui name="rstxpart" version="1" translationDomain="rstxpart">
 
 <MenuBar>
 <Menu name="edit"><text>&amp;Edit</text>
     <Action name="edit_copy" group="edit_paste_merge"/>
     <Action name="edit_select_all" group="edit_select_merge"/>
+    <Separator/>
+    <Action name="edit_find" group="edit_find_merge"/>
+    <Action name="edit_find_next" group="edit_find_merge"/>
+    <Action name="edit_find_prev" group="edit_find_merge"/>
 </Menu>
 <Menu name="view"><text>&amp;View</text>
     <Action name="rstx_sphinx"/>

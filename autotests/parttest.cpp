@@ -16,6 +16,7 @@
 // Qt
 #include <QDir>
 #include <QFile>
+#include <QLineEdit>
 #include <QScrollBar>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -45,6 +46,7 @@ private Q_SLOTS:
     void noImagesWithoutLocalFile();
     void showsProblems();
     void settingsRerender();
+    void findsText();
 
 private:
     void load(const QVariantList &args);
@@ -272,6 +274,32 @@ void PartTest::settingsRerender()
     load({});
     QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_sphinx"))->isChecked());
     QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_file_insertion"))->isChecked());
+}
+
+void PartTest::findsText()
+{
+    QAction *find = m_part->actionCollection()->action(QStringLiteral("edit_find"));
+    QAction *findNext = m_part->actionCollection()->action(QStringLiteral("edit_find_next"));
+    QVERIFY(find && findNext);
+    QVERIFY(!find->isEnabled());
+
+    stream("Alpha beta *alpha* gamma.\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("find.rst"))));
+    QVERIFY(find->isEnabled());
+    find->trigger();
+    auto *edit = m_part->widget()->findChild<QLineEdit *>();
+    QVERIFY(edit && edit->isVisible());
+
+    // Incremental, from the start, without case.
+    QTest::keyClicks(edit, QStringLiteral("alph"));
+    QCOMPARE(view()->textCursor().selectionStart(), 0);
+    QTest::keyClicks(edit, QStringLiteral("a"));
+    QCOMPARE(view()->textCursor().selectionStart(), 0);
+    QCOMPARE(view()->textCursor().selectedText(), QStringLiteral("Alpha"));
+    findNext->trigger();
+    QCOMPARE(view()->textCursor().selectionStart(), 11);
+    // Wraps around.
+    findNext->trigger();
+    QCOMPARE(view()->textCursor().selectionStart(), 0);
 }
 
 QTEST_MAIN(PartTest)

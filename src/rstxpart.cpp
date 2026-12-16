@@ -10,6 +10,7 @@
 // part
 #include "rstxbrowserextension.h"
 #include "rstxdocument.h"
+#include "rstxfindbar.h"
 #include "rstxview.h"
 // KF
 #include <KActionCollection>
@@ -31,6 +32,7 @@
 #include <QMenu>
 #include <QMimeData>
 #include <QMimeDatabase>
+#include <QShortcut>
 #include <QVBoxLayout>
 
 RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData &metaData, Modus modus)
@@ -39,6 +41,7 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
     , m_document(new RstxDocument(this))
     , m_view(new RstxView(m_document, parentWidget))
     , m_messageWidget(new KMessageWidget(parentWidget))
+    , m_findBar(new RstxFindBar(m_view, parentWidget))
     , m_browserExtension(new RstxBrowserExtension(this))
 {
     auto *mainLayout = new QVBoxLayout;
@@ -49,6 +52,8 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
     m_messageWidget->hide();
     mainLayout->addWidget(m_messageWidget);
     mainLayout->addWidget(m_view);
+    m_findBar->hide();
+    mainLayout->addWidget(m_findBar);
 
     auto *mainWidget = new QWidget(parentWidget);
     mainWidget->setLayout(mainLayout);
@@ -110,6 +115,17 @@ void RstxPart::setupActions()
     m_selectAllAction = KStandardActions::selectAll(m_view, &RstxView::selectAll, actionCollection());
     m_selectAllAction->setShortcutContext(Qt::WidgetShortcut);
     m_view->addAction(m_selectAllAction);
+
+    m_findAction = KStandardActions::find(m_findBar, &RstxFindBar::startSearch, actionCollection());
+    m_findNextAction = KStandardActions::findNext(m_findBar, &RstxFindBar::searchNext, actionCollection());
+    m_findPreviousAction = KStandardActions::findPrev(m_findBar, &RstxFindBar::searchPrevious, actionCollection());
+    for (QAction *action : {m_findAction, m_findNextAction, m_findPreviousAction}) {
+        m_view->addAction(action);
+    }
+    enableFind(false);
+    auto *closeFindBarShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), widget());
+    closeFindBarShortcut->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(closeFindBarShortcut, &QShortcut::activated, m_findBar, &RstxFindBar::hide);
 
     m_sphinxAction = new KToggleAction(i18nc("@option:check", "&Sphinx Directives and Roles"), this);
     m_sphinxAction->setToolTip(i18nc("@info:tooltip", "Render the directives and roles of Sphinx that make sense in a single document"));
@@ -203,6 +219,7 @@ void RstxPart::showSource(const QByteArray &source, const QString &filePath, con
         m_document->clear();
     }
     showMessages(result.error, result.diagnostics);
+    enableFind(true);
 }
 
 void RstxPart::rerender()
@@ -279,7 +296,14 @@ void RstxPart::handleContextMenuRequest(QPoint globalPos, const QUrl &linkUrl, b
 
     QMenu menu(m_view);
     if (!resolved.isValid()) {
-        menu.addAction(hasSelection ? m_copySelectionAction : m_selectAllAction);
+        if (hasSelection) {
+            menu.addAction(m_copySelectionAction);
+        } else {
+            menu.addAction(m_selectAllAction);
+            if (m_findBar->isHidden()) {
+                menu.addAction(m_findAction);
+            }
+        }
     } else {
         QAction *openAction = menu.addAction(i18nc("@action", "Open Link"));
         connect(openAction, &QAction::triggered, this, [this, linkUrl] {
@@ -334,6 +358,14 @@ void RstxPart::clear()
     m_source.clear();
     m_filePath.clear();
     m_baseUrl.clear();
+    enableFind(false);
+}
+
+void RstxPart::enableFind(bool enabled)
+{
+    for (QAction *action : {m_findAction, m_findNextAction, m_findPreviousAction}) {
+        action->setEnabled(enabled);
+    }
 }
 
 void RstxPart::prepareViewStateRestoringOnReload()
