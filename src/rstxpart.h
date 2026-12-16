@@ -18,6 +18,7 @@
 #include <QUrl>
 
 class KMessageWidget;
+class KToggleAction;
 class RstxBrowserExtension;
 class RstxDocument;
 class RstxView;
@@ -68,6 +69,10 @@ private:
     /// Renders @p source, from the local file @p filePath if not empty,
     /// and shows it with links relative to @p baseUrl.
     void showSource(const QByteArray &source, const QString &filePath, const QUrl &baseUrl);
+    /// Renders the source shown again, after a change of the settings.
+    void rerender();
+    void readSettings();
+    void writeSettings();
     void clear();
     /// Shows why the input was refused, or the problems in the document.
     void showMessages(const QString &error, const QList<RstxRenderer::Diagnostic> &diagnostics);
@@ -82,6 +87,14 @@ private:
     RstxBrowserExtension *const m_browserExtension;
     QAction *m_copySelectionAction;
     QAction *m_selectAllAction;
+    KToggleAction *m_sphinxAction;
+    KToggleAction *m_fileInsertionAction;
+
+    RstxRenderer::Settings m_settings;
+    /// What is shown, for rerender.
+    QByteArray m_source;
+    QString m_filePath;
+    QUrl m_baseUrl;
 
     QByteArray m_streamedData;
 

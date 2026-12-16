@@ -5,16 +5,20 @@
 */
 
 // KF
+#include <KActionCollection>
+#include <KConfigGroup>
 #include <KMessageWidget>
 #include <KParts/NavigationExtension>
 #include <KParts/ReadOnlyPart>
 #include <KPluginFactory>
 #include <KPluginMetaData>
+#include <KSharedConfig>
 // Qt
 #include <QDir>
 #include <QFile>
 #include <QScrollBar>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextBrowser>
@@ -40,6 +44,7 @@ private Q_SLOTS:
     void imagesOnlyFromDocumentDirectory();
     void noImagesWithoutLocalFile();
     void showsProblems();
+    void settingsRerender();
 
 private:
     void load(const QVariantList &args);
@@ -52,11 +57,14 @@ private:
 
 void PartTest::initTestCase()
 {
+    // The part's settings go to a test location, not the user's.
+    QStandardPaths::setTestModeEnabled(true);
     QVERIFY(m_dir.isValid());
 }
 
 void PartTest::init()
 {
+    KSharedConfig::openConfig(QStringLiteral("rstxpartrc"))->deleteGroup(QStringLiteral("Rendering"));
     load({});
 }
 
@@ -236,6 +244,34 @@ void PartTest::showsProblems()
 
     stream("Fine again.\n", url);
     QVERIFY(messageWidget->isHidden());
+}
+
+void PartTest::settingsRerender()
+{
+    QVERIFY(QDir(m_dir.path()).mkpath(QStringLiteral("settings")));
+    QFile part(m_dir.filePath(QStringLiteral("settings/part.rst")));
+    QVERIFY(part.open(QIODevice::WriteOnly));
+    part.write("Included.\n");
+    part.close();
+    stream(".. versionadded:: 1.2\n\n.. include:: part.rst\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("settings/index.rst"))));
+    QVERIFY(view()->toPlainText().contains(QLatin1String("Added in version 1.2")));
+    QVERIFY(view()->toPlainText().contains(QLatin1String("Included.")));
+
+    QAction *sphinx = m_part->actionCollection()->action(QStringLiteral("rstx_sphinx"));
+    QAction *fileInsertion = m_part->actionCollection()->action(QStringLiteral("rstx_file_insertion"));
+    QVERIFY(sphinx && sphinx->isChecked());
+    QVERIFY(fileInsertion && fileInsertion->isChecked());
+
+    sphinx->trigger();
+    QVERIFY(view()->toPlainText().contains(QLatin1String("Unknown directive type")));
+    fileInsertion->trigger();
+    QVERIFY(!view()->toPlainText().contains(QLatin1String("Included.")));
+
+    // A new part reads the settings.
+    m_part.reset();
+    load({});
+    QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_sphinx"))->isChecked());
+    QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_file_insertion"))->isChecked());
 }
 
 QTEST_MAIN(PartTest)

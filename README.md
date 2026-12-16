@@ -4,7 +4,7 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: in development.** The KPart renders files and live previews and follows links; settings and a find bar are still to come. See [docs/design.md](docs/design.md).
+> **Status: in development.** The KPart renders files and live previews and follows links; a find bar is still to come. See [docs/design.md](docs/design.md).
 
 ## Relation to rstx
 
@@ -26,6 +26,8 @@ If rstx is not installed where pkg-config looks, set `PKG_CONFIG_PATH=PREFIX/lib
 ## Usage
 
 In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), open an `.rst` file and show the Preview sidebar: it renders the document as you type. Konqueror and other KParts hosts offer the part as "reStructuredText View" for `text/x-rst` files.
+
+The part's View menu (in Kate, the menu button of the Preview sidebar) has two settings, which apply to every preview: *Sphinx Directives and Roles* (on by default) renders the directives and roles of Sphinx that make sense in a single document, such as `code-block`, `versionadded` and `:func:`; turned off, only docutils' are known. *Include Files* (on by default) lets directives such as `include` and `literalinclude` read files from the document's folder and below; nothing outside it is ever read, and `raw` is always disabled. Warnings and errors show in a bar above the page.
 
 If the part is installed to a prefix outside the system's, add `PREFIX/lib64/plugins` (or wherever `KDE_INSTALL_PLUGINDIR` points) to `QT_PLUGIN_PATH`.
 

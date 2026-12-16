@@ -13,12 +13,15 @@
 #include "rstxview.h"
 // KF
 #include <KActionCollection>
+#include <KConfigGroup>
 #include <KFileItem>
 #include <KLocalizedString>
 #include <KMessageWidget>
 #include <KParts/OpenUrlArguments>
 #include <KPluginMetaData>
+#include <KSharedConfig>
 #include <KStandardActions>
+#include <KToggleAction>
 // Qt
 #include <QApplication>
 #include <QClipboard>
@@ -59,10 +62,31 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
     if (m_modus == BrowserViewModus) {
         connect(m_view, &RstxView::copyAvailable, m_browserExtension, &RstxBrowserExtension::updateCopyAction);
     }
+    readSettings();
     setupActions();
 }
 
 RstxPart::~RstxPart() = default;
+
+static KConfigGroup settingsGroup()
+{
+    return KSharedConfig::openConfig(QStringLiteral("rstxpartrc"))->group(QStringLiteral("Rendering"));
+}
+
+void RstxPart::readSettings()
+{
+    const KConfigGroup group = settingsGroup();
+    m_settings.sphinx = group.readEntry("SphinxDirectives", true);
+    m_settings.fileInsertion = group.readEntry("FileInsertion", true);
+}
+
+void RstxPart::writeSettings()
+{
+    KConfigGroup group = settingsGroup();
+    group.writeEntry("SphinxDirectives", m_settings.sphinx);
+    group.writeEntry("FileInsertion", m_settings.fileInsertion);
+    group.sync();
+}
 
 RstxView *RstxPart::view() const
 {
@@ -86,6 +110,26 @@ void RstxPart::setupActions()
     m_selectAllAction = KStandardActions::selectAll(m_view, &RstxView::selectAll, actionCollection());
     m_selectAllAction->setShortcutContext(Qt::WidgetShortcut);
     m_view->addAction(m_selectAllAction);
+
+    m_sphinxAction = new KToggleAction(i18nc("@option:check", "&Sphinx Directives and Roles"), this);
+    m_sphinxAction->setToolTip(i18nc("@info:tooltip", "Render the directives and roles of Sphinx that make sense in a single document"));
+    m_sphinxAction->setChecked(m_settings.sphinx);
+    actionCollection()->addAction(QStringLiteral("rstx_sphinx"), m_sphinxAction);
+    connect(m_sphinxAction, &QAction::toggled, this, [this](bool checked) {
+        m_settings.sphinx = checked;
+        writeSettings();
+        rerender();
+    });
+
+    m_fileInsertionAction = new KToggleAction(i18nc("@option:check", "&Include Files"), this);
+    m_fileInsertionAction->setToolTip(i18nc("@info:tooltip", "Let directives such as include read files from the document's folder and below"));
+    m_fileInsertionAction->setChecked(m_settings.fileInsertion);
+    actionCollection()->addAction(QStringLiteral("rstx_file_insertion"), m_fileInsertionAction);
+    connect(m_fileInsertionAction, &QAction::toggled, this, [this](bool checked) {
+        m_settings.fileInsertion = checked;
+        writeSettings();
+        rerender();
+    });
 }
 
 bool RstxPart::openFile()
@@ -146,7 +190,11 @@ bool RstxPart::closeUrl()
 
 void RstxPart::showSource(const QByteArray &source, const QString &filePath, const QUrl &baseUrl)
 {
-    const RstxRenderer::Result result = RstxRenderer::render(source, filePath, RstxRenderer::Settings());
+    m_source = source;
+    m_filePath = filePath;
+    m_baseUrl = baseUrl;
+
+    const RstxRenderer::Result result = RstxRenderer::render(source, filePath, m_settings);
     m_document->setBaseUrl(baseUrl.adjusted(QUrl::RemoveFilename));
     m_document->setResourceRoot(filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     if (result.error.isEmpty()) {
@@ -155,6 +203,13 @@ void RstxPart::showSource(const QByteArray &source, const QString &filePath, con
         m_document->clear();
     }
     showMessages(result.error, result.diagnostics);
+}
+
+void RstxPart::rerender()
+{
+    const QPoint position = m_view->scrollPosition();
+    showSource(m_source, m_filePath, m_baseUrl);
+    m_view->setScrollPosition(position);
 }
 
 void RstxPart::showMessages(const QString &error, const QList<RstxRenderer::Diagnostic> &diagnostics)
@@ -276,6 +331,9 @@ void RstxPart::clear()
     m_document->setBaseUrl(QUrl());
     m_document->setResourceRoot(QString());
     m_messageWidget->hide();
+    m_source.clear();
+    m_filePath.clear();
+    m_baseUrl.clear();
 }
 
 void RstxPart::prepareViewStateRestoringOnReload()
