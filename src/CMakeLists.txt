@@ -21,6 +21,8 @@ target_link_libraries(rstxrenderer
 configure_file(rstxpart.json.in ${CMAKE_CURRENT_BINARY_DIR}/rstxpart.json @ONLY)
 
 add_library(rstxpart MODULE
+    rstxbrowserextension.cpp
+    rstxbrowserextension.h
     rstxpart.cpp
     rstxpart.h
     rstxpartfactory.cpp
@@ -33,6 +35,7 @@ add_library(rstxpart MODULE
 target_link_libraries(rstxpart
     rstxrenderer
     KF6::I18n
+    KF6::KIOCore
     KF6::Parts
     Qt6::Widgets
 )

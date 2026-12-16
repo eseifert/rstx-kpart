@@ -5,12 +5,14 @@
 */
 
 // KF
+#include <KParts/NavigationExtension>
 #include <KParts/ReadOnlyPart>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 // Qt
 #include <QFile>
 #include <QScrollBar>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextBrowser>
@@ -30,8 +32,12 @@ private Q_SLOTS:
     void streamsText();
     void refusesOtherStreams();
     void keepsScrollPositionOnReload();
+    void fragmentLinksScroll();
+    void hoveredLinksAreResolved();
+    void browserHostOpensLinks();
 
 private:
+    void load(const QVariantList &args);
     QTextBrowser *view() const;
     void stream(const QByteArray &text, const QUrl &url);
 
@@ -46,9 +52,14 @@ void PartTest::initTestCase()
 
 void PartTest::init()
 {
+    load({});
+}
+
+void PartTest::load(const QVariantList &args)
+{
     const KPluginMetaData metaData(QStringLiteral(RSTXPART_PLUGIN));
     QVERIFY(metaData.isValid());
-    auto result = KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(metaData);
+    auto result = KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(metaData, nullptr, args);
     QVERIFY2(result.plugin, qPrintable(result.errorString));
     m_part.reset(result.plugin);
     m_part->widget()->resize(400, 300);
@@ -121,6 +132,41 @@ void PartTest::keepsScrollPositionOnReload()
 
     stream(text + "Appended.\n", url);
     QCOMPARE(scrollBar->value(), 100);
+}
+
+void PartTest::fragmentLinksScroll()
+{
+    QByteArray text = "See `Target`_.\n\n";
+    for (int i = 0; i < 200; ++i) {
+        text += "Paragraph " + QByteArray::number(i) + ".\n\n";
+    }
+    text += "Target\n======\n\nHere.\n";
+    stream(text, QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("links.rst"))));
+    QCOMPARE(view()->verticalScrollBar()->value(), 0);
+    Q_EMIT view()->anchorClicked(QUrl(QStringLiteral("#target")));
+    QVERIFY(view()->verticalScrollBar()->value() > 0);
+}
+
+void PartTest::hoveredLinksAreResolved()
+{
+    stream("Text.\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("index.rst"))));
+    QSignalSpy spy(m_part.get(), &KParts::ReadOnlyPart::setStatusBarText);
+    Q_EMIT view()->highlighted(QUrl(QStringLiteral("sub/../other.rst")));
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.at(0).at(0).toString(), QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("other.rst"))).toDisplayString());
+}
+
+void PartTest::browserHostOpensLinks()
+{
+    m_part.reset();
+    load({QStringLiteral("Browser/View")});
+    stream("Text.\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("index.rst"))));
+    KParts::NavigationExtension *extension = m_part->navigationExtension();
+    QVERIFY(extension);
+    QSignalSpy spy(extension, &KParts::NavigationExtension::openUrlRequest);
+    Q_EMIT view()->anchorClicked(QUrl(QStringLiteral("other.rst")));
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.at(0).at(0).toUrl(), QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("other.rst"))));
 }
 
 QTEST_MAIN(PartTest)

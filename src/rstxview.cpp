@@ -8,6 +8,7 @@
 #include "rstxview.h"
 
 // Qt
+#include <QContextMenuEvent>
 #include <QScrollBar>
 
 RstxView::RstxView(QTextDocument *document, QWidget *parent)
@@ -32,6 +33,15 @@ void RstxView::setScrollPosition(QPoint offset)
 QPoint RstxView::scrollPosition() const
 {
     return {horizontalScrollBar()->value(), verticalScrollBar()->value()};
+}
+
+void RstxView::contextMenuEvent(QContextMenuEvent *event)
+{
+    const QUrl linkUrl(anchorAt(event->pos()));
+    // Only report a selection if the menu is not for a link.
+    const bool hasSelection = !linkUrl.isValid() && this->hasSelection();
+    Q_EMIT contextMenuRequested(event->globalPos(), linkUrl, hasSelection);
+    event->accept();
 }
 
 #include "moc_rstxview.cpp"

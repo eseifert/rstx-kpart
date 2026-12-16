@@ -4,7 +4,7 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: in development.** The KPart renders files and live previews; links, the sandboxing of images, settings and a find bar are still to come. See [docs/design.md](docs/design.md).
+> **Status: in development.** The KPart renders files and live previews and follows links; the sandboxing of images, settings, the display of diagnostics and a find bar are still to come. See [docs/design.md](docs/design.md).
 
 ## Relation to rstx
 
@@ -12,7 +12,7 @@ This repository is deliberately separate from rstx: it keeps the Qt and KDE buil
 
 ## Building
 
-Requirements: CMake 3.16, Extra CMake Modules, Qt 6.7 and KDE Frameworks 6.3 (KParts, I18n), and rstx's C library 0.4.1 or later with its `rstx.pc` (from a distribution package, a [release](https://github.com/eseifert/rstx/releases) archive, or built from source with `cargo cinstall -p rstx-capi --profile release-capi --prefix PREFIX --libdir lib`).
+Requirements: CMake 3.16, Extra CMake Modules, Qt 6.7 and KDE Frameworks 6.3 (KParts, KIO, I18n), and rstx's C library 0.4.1 or later with its `rstx.pc` (from a distribution package, a [release](https://github.com/eseifert/rstx/releases) archive, or built from source with `cargo cinstall -p rstx-capi --profile release-capi --prefix PREFIX --libdir lib`).
 
 ```sh
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr

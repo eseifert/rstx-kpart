@@ -25,6 +25,14 @@ public:
 
     void setScrollPosition(QPoint offset);
     QPoint scrollPosition() const;
+
+Q_SIGNALS:
+    /// The context menu was asked for at @p globalPos, over the link
+    /// @p linkUrl (as written in the page) or none (invalid).
+    void contextMenuRequested(QPoint globalPos, const QUrl &linkUrl, bool hasSelection);
+
+protected:
+    void contextMenuEvent(QContextMenuEvent *event) override;
 };
 
 #endif
