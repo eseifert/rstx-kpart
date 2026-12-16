@@ -41,7 +41,8 @@ struct Result {
     /// refused.
     QString html;
     /// The problems of warning level and above. The page shows them too,
-    /// except with Sphinx's directives: Sphinx removes them from its pages.
+    /// except with Sphinx's directives and an rstx without the option to
+    /// keep them (0.4.1): Sphinx removes them from its pages.
     QList<Diagnostic> diagnostics;
     /// Why the input was refused (it is too large), empty otherwise.
     QString error;

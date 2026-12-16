@@ -5,7 +5,7 @@ include(ECMAddTests)
 
 ecm_add_test(rendertest.cpp
     TEST_NAME rendertest
-    LINK_LIBRARIES rstxrenderer Qt6::Test
+    LINK_LIBRARIES rstxrenderer Qt6::Test rstx::rstx
 )
 
 ecm_add_test(parttest.cpp

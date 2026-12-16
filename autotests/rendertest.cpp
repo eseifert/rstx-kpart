@@ -6,6 +6,9 @@
 
 #include "rstxrenderer.h"
 
+// rstx, for the options its version has
+#include <rstx.h>
+
 // C++
 #include <algorithm>
 
@@ -23,6 +26,7 @@ private Q_SLOTS:
     void initTestCase();
     void rendersPageForQt();
     void sphinxDirectives();
+    void sphinxProblemsInPage();
     void highlightsCode();
     void rawIsDisabled();
     void includesBelowDocumentDirectory();
@@ -90,6 +94,18 @@ void RenderTest::sphinxDirectives()
     QVERIFY(reports(docutils, QLatin1String("Unknown directive type")));
     // Unlike Sphinx, docutils shows the messages in the page.
     QVERIFY(docutils.html.contains(QLatin1String("Unknown directive type")));
+}
+
+void RenderTest::sphinxProblemsInPage()
+{
+    const auto result = RstxRenderer::render("A `b\n", QString(), {});
+    QVERIFY(reports(result, QLatin1String("Inline interpreted text or phrase reference start-string without end-string.")));
+#ifdef RSTX_OPT_KEEP_WARNINGS
+    QVERIFY(result.html.contains(QLatin1String("class=\"system-message\"")));
+#else
+    // Sphinx removes the messages from its pages, and so does rstx 0.4.1.
+    QVERIFY(!result.html.contains(QLatin1String("class=\"system-message\"")));
+#endif
 }
 
 void RenderTest::highlightsCode()
