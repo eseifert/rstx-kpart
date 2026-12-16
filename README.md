@@ -29,7 +29,7 @@ In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), op
 
 The part's View menu (in Kate, the menu button of the Preview sidebar) has two settings, which apply to every preview: *Sphinx Directives and Roles* (on by default) renders the directives and roles of Sphinx that make sense in a single document, such as `code-block`, `versionadded` and `:func:`; turned off, only docutils' are known. *Include Files* (on by default) lets directives such as `include` and `literalinclude` read files from the document's folder and below; nothing outside it is ever read, and `raw` is always disabled. Warnings and errors show in a bar above the page.
 
-If the part is installed to a prefix outside the system's, add `PREFIX/lib64/plugins` (or wherever `KDE_INSTALL_PLUGINDIR` points) to `QT_PLUGIN_PATH`.
+If the part is installed to a prefix outside the system's, add its plugin directory (`KDE_INSTALL_PLUGINDIR`, such as `PREFIX/lib64/qt6/plugins`) to `QT_PLUGIN_PATH` before starting Kate. Kate's Preview takes the first part offered for the document's type, and this one is offered before Okular's and Kate's own for `text/x-rst`.
 
 ## License
 
