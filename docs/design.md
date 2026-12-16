@@ -10,9 +10,10 @@ Kate's Preview plugin shows live previews of documents through KParts. For Markd
 
 - A Qt6/KF6 KParts `ReadOnlyPart` for the MIME type `text/x-rst`, modelled on markdownpart.
 - Rendering goes through a `QTextBrowser`, using rstx's HTML writer with its Qt rich-text profile. This is lightweight and needs no WebEngine. A WebEngine mode for full CSS and math may follow later.
-- rstx is found with `find_package(rstx)` (or pkg-config) and used only through its C ABI (`rstx.h`), so the KPart needs no Rust toolchain and works with distribution packages of librstx.
+- rstx is found with `find_package(rstx)` (`cmake/Findrstx.cmake`, over the `rstx.pc` file rstx installs) and used only through its C ABI (`rstx.h`, through the header-only C++ API `rstx.hpp`), so the KPart needs no Rust toolchain and works with distribution packages of librstx. All calls into rstx are in `src/rstxrenderer.cpp`, which turns the text into an HTML page and a list of diagnostics.
 - Safe defaults for previewing arbitrary files: `raw` stays disabled, and file insertion (`include` and similar) goes through a resolver sandboxed to the document's directory. rstx never accesses the network.
-- The single-document Sphinx subset is enabled by default, since most real-world `.rst` files are Sphinx-flavoured; cross-document references render as unresolved links.
+- The single-document Sphinx subset is enabled by default, since most real-world `.rst` files are Sphinx-flavoured; cross-document references render as unresolved links. Sphinx removes system messages from its pages, and so does rstx's Sphinx subset, so the KPart shows the diagnostics itself.
+- Math is shown as its LaTeX source: rstx's HTML writer writes LaTeX by default, and Qt's rich text renders no MathML.
 
 ## KDE conventions
 
@@ -34,7 +35,7 @@ Long-term, the KPart is proposed to KDE (invent.kde.org, KDE review process).
 
 ## Open questions
 
-- Math: `QTextBrowser` renders neither MathML nor MathJax, so how the preview shows `math` directives and roles depends on how rstx's HTML writer renders math, which rstx has not decided yet (MathML generated from LaTeX, or leaving it to MathJax). Possible answers for the rich-text view are rendered images, the LaTeX source as a fallback, or the later WebEngine mode.
+- Whether a WebEngine mode (full CSS, math rendered with MathJax) is worth its weight.
 
 ## Testing
 

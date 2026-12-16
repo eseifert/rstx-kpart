@@ -4,11 +4,24 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: planning.** There is no code yet. rstx itself is still in development; the KPart will start once rstx's HTML writer and C API are usable. See [docs/design.md](docs/design.md).
+> **Status: in development.** The rendering through rstx builds and is tested; the KPart itself is not written yet. See [docs/design.md](docs/design.md).
 
 ## Relation to rstx
 
-This repository is deliberately separate from rstx: it keeps the Qt and KDE build dependencies out of the library, follows KDE's conventions (ECM, KF6, REUSE) and can go through KDE's review process on its own. It uses rstx only through the installed C library (`find_package(rstx)` or pkg-config), like any other application.
+This repository is deliberately separate from rstx: it keeps the Qt and KDE build dependencies out of the library, follows KDE's conventions (ECM, KF6, REUSE) and can go through KDE's review process on its own. It uses rstx only through the installed C library (found through its pkg-config file), like any other application.
+
+## Building
+
+Requirements: CMake 3.16, Extra CMake Modules, Qt 6.7 and KDE Frameworks 6.3 (KParts, I18n), and rstx's C library 0.4.1 or later with its `rstx.pc` (from a distribution package, a [release](https://github.com/eseifert/rstx/releases) archive, or built from source with `cargo cinstall -p rstx-capi --profile release-capi --prefix PREFIX --libdir lib`).
+
+```sh
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+ctest --test-dir build
+cmake --install build
+```
+
+If rstx is not installed where pkg-config looks, set `PKG_CONFIG_PATH=PREFIX/lib/pkgconfig` for the first command (and `LD_LIBRARY_PATH=PREFIX/lib` for the tests).
 
 ## License
 

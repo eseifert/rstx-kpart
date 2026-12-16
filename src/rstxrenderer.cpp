@@ -1,0 +1,66 @@
+/*
+    SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+*/
+
+#include "rstxrenderer.h"
+
+// rstx
+#include <rstx.hpp>
+// Qt
+#include <QDateTime>
+#include <QFileInfo>
+
+namespace RstxRenderer
+{
+
+static rstx::Options parseOptions(const QString &filePath, const Settings &settings)
+{
+    rstx::Options options;
+    // Previews of files in another encoding show U+FFFD instead of nothing.
+    options.set(RSTX_OPT_LOSSY_UTF8, 1);
+    // The date directive formats the time of rendering, as docutils' does.
+    options.set(RSTX_OPT_DATE, QDateTime::currentSecsSinceEpoch());
+    options.set(RSTX_OPT_DIALECT, settings.sphinx ? RSTX_DIALECT_SPHINX : RSTX_DIALECT_DOCUTILS);
+    if (filePath.isEmpty()) {
+        return options;
+    }
+    // Directives give paths relative to the source's directory, so with
+    // an absolute source name the files they ask for have absolute paths,
+    // which the file root checks.
+    options.set(RSTX_OPT_SOURCE_NAME, filePath.toStdString());
+    if (settings.fileInsertion) {
+        try {
+            options.file_root(QFileInfo(filePath).absolutePath().toStdString());
+        } catch (const rstx::Error &) {
+            // The directory is gone: no file can be read.
+        }
+    }
+    return options;
+}
+
+Result render(const QByteArray &source, const QString &filePath, const Settings &settings)
+{
+    Result result;
+    try {
+        const rstx::Options options = parseOptions(filePath, settings);
+        const rstx::Document document = rstx::parse(std::string_view(source.constData(), source.size()), options);
+        rstx::RenderOptions renderOptions;
+        renderOptions.set(RSTX_RENDER_PROFILE, RSTX_HTML_PROFILE_QT);
+        const std::string html = document.render(RSTX_FORMAT_HTML_PAGE, renderOptions);
+        result.html = QString::fromUtf8(html.data(), html.size());
+        for (const rstx::Diagnostic &diagnostic : document.diagnostics()) {
+            if (diagnostic.level >= 2) {
+                result.diagnostics.append({diagnostic.level,
+                                           static_cast<int>(diagnostic.line),
+                                           QString::fromUtf8(diagnostic.message.data(), diagnostic.message.size())});
+            }
+        }
+    } catch (const rstx::Error &error) {
+        result.error = QString::fromUtf8(error.what());
+    }
+    return result;
+}
+
+}
