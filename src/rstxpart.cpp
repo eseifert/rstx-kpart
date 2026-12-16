@@ -10,12 +10,12 @@
 // part
 #include "rstxbrowserextension.h"
 #include "rstxdocument.h"
-#include "rstxrenderer.h"
 #include "rstxview.h"
 // KF
 #include <KActionCollection>
 #include <KFileItem>
 #include <KLocalizedString>
+#include <KMessageWidget>
 #include <KParts/OpenUrlArguments>
 #include <KPluginMetaData>
 #include <KStandardActions>
@@ -35,11 +35,16 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
     , m_modus(modus)
     , m_document(new RstxDocument(this))
     , m_view(new RstxView(m_document, parentWidget))
+    , m_messageWidget(new KMessageWidget(parentWidget))
     , m_browserExtension(new RstxBrowserExtension(this))
 {
     auto *mainLayout = new QVBoxLayout;
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
+    m_messageWidget->setWordWrap(true);
+    m_messageWidget->setCloseButtonVisible(false);
+    m_messageWidget->hide();
+    mainLayout->addWidget(m_messageWidget);
     mainLayout->addWidget(m_view);
 
     auto *mainWidget = new QWidget(parentWidget);
@@ -147,8 +152,41 @@ void RstxPart::showSource(const QByteArray &source, const QString &filePath, con
     if (result.error.isEmpty()) {
         m_document->setHtml(result.html);
     } else {
-        m_document->setPlainText(i18nc("@info", "The document cannot be shown: %1", result.error));
+        m_document->clear();
     }
+    showMessages(result.error, result.diagnostics);
+}
+
+void RstxPart::showMessages(const QString &error, const QList<RstxRenderer::Diagnostic> &diagnostics)
+{
+    if (!error.isEmpty()) {
+        m_messageWidget->setMessageType(KMessageWidget::Error);
+        m_messageWidget->setText(i18nc("@info", "The document cannot be shown: %1", error.toHtmlEscaped()));
+        m_messageWidget->show();
+        return;
+    }
+    if (diagnostics.isEmpty()) {
+        m_messageWidget->hide();
+        return;
+    }
+    // The first few: the preview is no list of problems, and an editor's
+    // language server shows them all.
+    constexpr int shown = 3;
+    bool errors = false;
+    QStringList lines;
+    for (const RstxRenderer::Diagnostic &diagnostic : diagnostics) {
+        errors = errors || diagnostic.level >= 3;
+        if (lines.size() < shown) {
+            const QString message = diagnostic.message.toHtmlEscaped();
+            lines.append(diagnostic.line > 0 ? i18nc("@info line number, message", "Line %1: %2", diagnostic.line, message) : message);
+        }
+    }
+    if (diagnostics.size() > shown) {
+        lines.append(i18ncp("@info", "… and %1 more problem", "… and %1 more problems", diagnostics.size() - shown));
+    }
+    m_messageWidget->setMessageType(errors ? KMessageWidget::Error : KMessageWidget::Warning);
+    m_messageWidget->setText(lines.join(QLatin1String("<br>")));
+    m_messageWidget->show();
 }
 
 QUrl RstxPart::resolvedUrl(const QUrl &url) const
@@ -237,6 +275,7 @@ void RstxPart::clear()
     m_document->clear();
     m_document->setBaseUrl(QUrl());
     m_document->setResourceRoot(QString());
+    m_messageWidget->hide();
 }
 
 void RstxPart::prepareViewStateRestoringOnReload()

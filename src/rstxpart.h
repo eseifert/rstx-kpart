@@ -10,11 +10,14 @@
 
 // KF
 #include <KParts/ReadOnlyPart>
+// part
+#include "rstxrenderer.h"
 // Qt
 #include <QByteArray>
 #include <QPoint>
 #include <QUrl>
 
+class KMessageWidget;
 class RstxBrowserExtension;
 class RstxDocument;
 class RstxView;
@@ -66,6 +69,8 @@ private:
     /// and shows it with links relative to @p baseUrl.
     void showSource(const QByteArray &source, const QString &filePath, const QUrl &baseUrl);
     void clear();
+    /// Shows why the input was refused, or the problems in the document.
+    void showMessages(const QString &error, const QList<RstxRenderer::Diagnostic> &diagnostics);
 
     void prepareViewStateRestoringOnReload();
     void restoreScrollPosition();
@@ -73,6 +78,7 @@ private:
     const Modus m_modus;
     RstxDocument *m_document;
     RstxView *m_view;
+    KMessageWidget *m_messageWidget;
     RstxBrowserExtension *const m_browserExtension;
     QAction *m_copySelectionAction;
     QAction *m_selectAllAction;

@@ -26,6 +26,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     I18n
     KIO
     Parts
+    WidgetsAddons
 )
 find_package(rstx ${RSTX_MIN_VERSION} REQUIRED)
 set_package_properties(rstx PROPERTIES

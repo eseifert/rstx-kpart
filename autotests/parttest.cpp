@@ -5,6 +5,7 @@
 */
 
 // KF
+#include <KMessageWidget>
 #include <KParts/NavigationExtension>
 #include <KParts/ReadOnlyPart>
 #include <KPluginFactory>
@@ -38,6 +39,7 @@ private Q_SLOTS:
     void browserHostOpensLinks();
     void imagesOnlyFromDocumentDirectory();
     void noImagesWithoutLocalFile();
+    void showsProblems();
 
 private:
     void load(const QVariantList &args);
@@ -206,6 +208,34 @@ void PartTest::noImagesWithoutLocalFile()
     stream("Text.\n", QUrl(QStringLiteral("https://example.org/index.rst")));
     const QVariant resource = view()->document()->resource(QTextDocument::ImageResource, QUrl::fromLocalFile(file.fileName()));
     QCOMPARE(resource.userType(), QMetaType::QImage);
+}
+
+void PartTest::showsProblems()
+{
+    const QUrl url = QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("problems.rst")));
+    auto *messageWidget = m_part->widget()->findChild<KMessageWidget *>();
+    QVERIFY(messageWidget);
+
+    stream("Fine.\n", url);
+    QVERIFY(messageWidget->isHidden());
+
+    // In the Sphinx dialect, the page itself does not show them.
+    stream(".. raw:: html\n\n   <b>x</b>\n\n.. include:: ../a.rst\n", url);
+    QVERIFY(!messageWidget->isHidden());
+    QCOMPARE(messageWidget->messageType(), KMessageWidget::Error);
+    QVERIFY(messageWidget->text().contains(QLatin1String("Line 1: &quot;raw&quot; directive disabled.")));
+    QVERIFY(messageWidget->text().contains(QLatin1String("Line 5: Problems with &quot;include&quot;")));
+
+    QByteArray many;
+    for (int i = 0; i < 5; ++i) {
+        many += ".. raw:: html\n\n   x\n\n";
+    }
+    stream(many, url);
+    QCOMPARE(messageWidget->messageType(), KMessageWidget::Warning);
+    QVERIFY(messageWidget->text().contains(QLatin1String("and 2 more problems")));
+
+    stream("Fine again.\n", url);
+    QVERIFY(messageWidget->isHidden());
 }
 
 QTEST_MAIN(PartTest)

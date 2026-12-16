@@ -39,6 +39,7 @@ target_link_libraries(rstxpart
     KF6::I18n
     KF6::KIOCore
     KF6::Parts
+    KF6::WidgetsAddons
     Qt6::Widgets
 )
 
