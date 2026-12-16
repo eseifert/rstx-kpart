@@ -4,7 +4,7 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: in development.** The rendering through rstx builds and is tested; the KPart itself is not written yet. See [docs/design.md](docs/design.md).
+> **Status: in development.** The KPart renders files and live previews; links, the sandboxing of images, settings and a find bar are still to come. See [docs/design.md](docs/design.md).
 
 ## Relation to rstx
 
@@ -23,8 +23,14 @@ cmake --install build
 
 If rstx is not installed where pkg-config looks, set `PKG_CONFIG_PATH=PREFIX/lib/pkgconfig` for the first command (and `LD_LIBRARY_PATH=PREFIX/lib` for the tests).
 
+## Usage
+
+In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), open an `.rst` file and show the Preview sidebar: it renders the document as you type. Konqueror and other KParts hosts offer the part as "reStructuredText View" for `text/x-rst` files.
+
+If the part is installed to a prefix outside the system's, add `PREFIX/lib64/plugins` (or wherever `KDE_INSTALL_PLUGINDIR` points) to `QT_PLUGIN_PATH`.
+
 ## License
 
 Copyright 2026 Erich Seifert <dev@erichseifert.de>
 
-Licensed under the GNU Lesser General Public License, version 2.1 or (at your option) any later version; see [LICENSE](LICENSE). `LICENSES/LGPL-2.1-or-later.txt` is a link to it, for [REUSE](https://reuse.software) tooling. rstx itself is MIT OR Apache-2.0.
+Licensed under the GNU Lesser General Public License, version 2.1 or (at your option) any later version; see [LICENSE](LICENSE). `LICENSES/LGPL-2.1-or-later.txt` is a link to it, for [REUSE](https://reuse.software) tooling. The AppStream metadata is CC0-1.0, as is usual for it. rstx itself is MIT OR Apache-2.0.

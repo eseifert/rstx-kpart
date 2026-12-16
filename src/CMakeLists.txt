@@ -17,3 +17,25 @@ target_link_libraries(rstxrenderer
     PRIVATE
         rstx::rstx
 )
+
+configure_file(rstxpart.json.in ${CMAKE_CURRENT_BINARY_DIR}/rstxpart.json @ONLY)
+
+add_library(rstxpart MODULE
+    rstxpart.cpp
+    rstxpart.h
+    rstxpartfactory.cpp
+    rstxpartfactory.h
+    rstxview.cpp
+    rstxview.h
+
+    rstxpart.qrc
+)
+target_link_libraries(rstxpart
+    rstxrenderer
+    KF6::I18n
+    KF6::Parts
+    Qt6::Widgets
+)
+
+install(TARGETS rstxpart DESTINATION ${KDE_INSTALL_PLUGINDIR}/kf6/parts)
+install(FILES de.erichseifert.rstxpart.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})

@@ -8,3 +8,9 @@ path = ["**.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# JSON has no comments.
+[[annotations]]
+path = ["src/rstxpart.json.in"]
+SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
+SPDX-License-Identifier = "LGPL-2.1-or-later"

@@ -1,0 +1,128 @@
+/*
+    SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+*/
+
+// KF
+#include <KParts/ReadOnlyPart>
+#include <KPluginFactory>
+#include <KPluginMetaData>
+// Qt
+#include <QFile>
+#include <QScrollBar>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTextBrowser>
+
+#include <memory>
+
+class PartTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void initTestCase();
+    void init();
+    void cleanup();
+    void metaData();
+    void opensFile();
+    void streamsText();
+    void refusesOtherStreams();
+    void keepsScrollPositionOnReload();
+
+private:
+    QTextBrowser *view() const;
+    void stream(const QByteArray &text, const QUrl &url);
+
+    QTemporaryDir m_dir;
+    std::unique_ptr<KParts::ReadOnlyPart> m_part;
+};
+
+void PartTest::initTestCase()
+{
+    QVERIFY(m_dir.isValid());
+}
+
+void PartTest::init()
+{
+    const KPluginMetaData metaData(QStringLiteral(RSTXPART_PLUGIN));
+    QVERIFY(metaData.isValid());
+    auto result = KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(metaData);
+    QVERIFY2(result.plugin, qPrintable(result.errorString));
+    m_part.reset(result.plugin);
+    m_part->widget()->resize(400, 300);
+    m_part->widget()->show();
+}
+
+void PartTest::cleanup()
+{
+    m_part.reset();
+}
+
+QTextBrowser *PartTest::view() const
+{
+    return m_part->widget()->findChild<QTextBrowser *>();
+}
+
+void PartTest::stream(const QByteArray &text, const QUrl &url)
+{
+    QVERIFY(m_part->openStream(QStringLiteral("text/x-rst"), url));
+    QVERIFY(m_part->writeStream(text));
+    QVERIFY(m_part->closeStream());
+}
+
+void PartTest::metaData()
+{
+    const KPluginMetaData metaData(QStringLiteral(RSTXPART_PLUGIN));
+    QVERIFY(metaData.mimeTypes().contains(QLatin1String("text/x-rst")));
+    QVERIFY(metaData.supportsMimeType(QStringLiteral("text/x-rst")));
+}
+
+void PartTest::opensFile()
+{
+    const QString path = m_dir.filePath(QStringLiteral("file.rst"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("Title\n=====\n\nSome *text*.\n");
+    file.close();
+
+    QVERIFY(m_part->openUrl(QUrl::fromLocalFile(path)));
+    QVERIFY(view()->toPlainText().contains(QLatin1String("Some text.")));
+    QCOMPARE(view()->document()->baseUrl(), QUrl::fromLocalFile(m_dir.path() + QLatin1Char('/')));
+}
+
+void PartTest::streamsText()
+{
+    const QUrl url = QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("streamed.rst")));
+    stream("First *version*.\n", url);
+    QVERIFY(view()->toPlainText().contains(QLatin1String("First version.")));
+    stream("Second version.\n", url);
+    QVERIFY(view()->toPlainText().contains(QLatin1String("Second version.")));
+    QVERIFY(!view()->toPlainText().contains(QLatin1String("First")));
+}
+
+void PartTest::refusesOtherStreams()
+{
+    QVERIFY(!m_part->openStream(QStringLiteral("text/markdown"), QUrl()));
+}
+
+void PartTest::keepsScrollPositionOnReload()
+{
+    QByteArray text;
+    for (int i = 0; i < 200; ++i) {
+        text += "Paragraph " + QByteArray::number(i) + ".\n\n";
+    }
+    const QUrl url = QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("long.rst")));
+    stream(text, url);
+    QScrollBar *scrollBar = view()->verticalScrollBar();
+    QVERIFY(scrollBar->maximum() > 100);
+    scrollBar->setValue(100);
+
+    stream(text + "Appended.\n", url);
+    QCOMPARE(scrollBar->value(), 100);
+}
+
+QTEST_MAIN(PartTest)
+
+#include "parttest.moc"

@@ -7,3 +7,11 @@ ecm_add_test(rendertest.cpp
     TEST_NAME rendertest
     LINK_LIBRARIES rstxrenderer Qt6::Test
 )
+
+ecm_add_test(parttest.cpp
+    TEST_NAME parttest
+    LINK_LIBRARIES KF6::Parts Qt6::Test Qt6::Widgets
+)
+target_compile_definitions(parttest PRIVATE RSTXPART_PLUGIN="$<TARGET_FILE:rstxpart>")
+# The part's widgets need a display; the offscreen platform needs none.
+set_tests_properties(parttest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

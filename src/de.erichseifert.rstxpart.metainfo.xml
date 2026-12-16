@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+    SPDX-License-Identifier: CC0-1.0
+-->
+<component type="addon">
+  <id>de.erichseifert.rstxpart</id>
+  <!-- AppStream has no generic add-ons, so the usual hosts are listed. -->
+  <extends>org.kde.kate.desktop</extends>
+  <extends>org.kde.kdevelop.desktop</extends>
+  <extends>org.kde.konqueror.desktop</extends>
+  <extends>org.kde.krusader.desktop</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-2.1-or-later</project_license>
+  <name>reStructuredText Viewer KPart</name>
+  <summary>Rendered display of reStructuredText files in KParts-using software</summary>
+  <description>
+    <p>The reStructuredText Viewer KPart lets KParts-using software, such as Kate's Preview plugin, display reStructuredText files rendered, including the directives and roles of Sphinx that make sense in a single document. It renders with rstx, a fast and safe reStructuredText library.</p>
+  </description>
+  <url type="homepage">https://github.com/eseifert/rstx-kpart</url>
+  <url type="bugtracker">https://github.com/eseifert/rstx-kpart/issues</url>
+  <developer id="de.erichseifert">
+    <name>Erich Seifert</name>
+  </developer>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

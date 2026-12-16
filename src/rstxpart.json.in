@@ -1,0 +1,25 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@erichseifert.de",
+                "Name": "Erich Seifert"
+            }
+        ],
+        "Copyright": "Copyright 2026 Erich Seifert",
+        "Description": "For the rendered display of reStructuredText files in a webpage-like layout",
+        "Icon": "text-x-generic",
+        "License": "LGPL 2.1+",
+        "MimeTypes": [
+            "text/x-rst"
+        ],
+        "Name": "reStructuredText View",
+        "ServiceTypes": [
+            "KParts/ReadOnlyPart",
+            "Browser/View"
+        ],
+        "Version": "@rstxpart_VERSION@",
+        "Website": "https://github.com/eseifert/rstx-kpart"
+    },
+    "MimeType": "text/x-rst;"
+}

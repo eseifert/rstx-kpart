@@ -1,0 +1,15 @@
+<!DOCTYPE gui SYSTEM "kpartgui.dtd">
+<!--
+    SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+    SPDX-License-Identifier: LGPL-2.1-or-later
+-->
+<gui name="rstxpart" version="1" translationDomain="rstxpart">
+
+<MenuBar>
+<Menu name="edit"><text>&amp;Edit</text>
+    <Action name="edit_copy" group="edit_paste_merge"/>
+    <Action name="edit_select_all" group="edit_select_merge"/>
+</Menu>
+</MenuBar>
+
+</gui>
