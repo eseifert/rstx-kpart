@@ -10,6 +10,19 @@
 // Qt
 #include <QContextMenuEvent>
 #include <QScrollBar>
+#include <QStyle>
+#include <QStyleOption>
+
+/// The margin around the page in @p style.
+static int pageMargin(const QStyle *style)
+{
+    // Text at QTextDocument's default margin of 4 pixels touches the frame;
+    // the style's margin of a window's contents keeps it as far off as in
+    // a dialog. That of a child widget would be as small in Breeze.
+    QStyleOption option;
+    option.state |= QStyle::State_Window;
+    return style->pixelMetric(QStyle::PM_LayoutLeftMargin, &option);
+}
 
 RstxView::RstxView(QTextDocument *document, QWidget *parent)
     : QTextBrowser(parent)
@@ -17,6 +30,12 @@ RstxView::RstxView(QTextDocument *document, QWidget *parent)
     // The part decides where links go.
     setOpenLinks(false);
     setDocument(document);
+    updateDocumentMargin();
+}
+
+void RstxView::updateDocumentMargin()
+{
+    document()->setDocumentMargin(pageMargin(style()));
 }
 
 bool RstxView::hasSelection() const
@@ -49,6 +68,8 @@ void RstxView::changeEvent(QEvent *event)
     QTextBrowser::changeEvent(event);
     if (event->type() == QEvent::PaletteChange) {
         Q_EMIT paletteChanged();
+    } else if (event->type() == QEvent::StyleChange) {
+        updateDocumentMargin();
     }
 }
 

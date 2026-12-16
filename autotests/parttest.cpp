@@ -20,6 +20,8 @@
 #include <QScrollBar>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QStyle>
+#include <QStyleOption>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextBrowser>
@@ -37,6 +39,7 @@ private Q_SLOTS:
     void metaData();
     void opensFile();
     void streamsText();
+    void keepsTextOffTheFrame();
     void refusesOtherStreams();
     void keepsScrollPositionOnReload();
     void fragmentLinksScroll();
@@ -126,6 +129,16 @@ void PartTest::streamsText()
     stream("Second version.\n", url);
     QVERIFY(view()->toPlainText().contains(QLatin1String("Second version.")));
     QVERIFY(!view()->toPlainText().contains(QLatin1String("First")));
+}
+
+void PartTest::keepsTextOffTheFrame()
+{
+    QStyleOption option;
+    option.state |= QStyle::State_Window;
+    const qreal margin = view()->style()->pixelMetric(QStyle::PM_LayoutLeftMargin, &option);
+    QVERIFY(margin > 4);
+    stream("Text.\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("margin.rst"))));
+    QCOMPARE(view()->document()->documentMargin(), margin);
 }
 
 void PartTest::refusesOtherStreams()

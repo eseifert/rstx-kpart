@@ -36,6 +36,9 @@ Q_SIGNALS:
 protected:
     void contextMenuEvent(QContextMenuEvent *event) override;
     void changeEvent(QEvent *event) override;
+
+private:
+    void updateDocumentMargin();
 };
 
 #endif
