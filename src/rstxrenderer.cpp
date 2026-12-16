@@ -23,6 +23,9 @@ static rstx::Options parseOptions(const QString &filePath, const Settings &setti
     // The date directive formats the time of rendering, as docutils' does.
     options.set(RSTX_OPT_DATE, QDateTime::currentSecsSinceEpoch());
     options.set(RSTX_OPT_DIALECT, settings.sphinx ? RSTX_DIALECT_SPHINX : RSTX_DIALECT_DOCUTILS);
+    // Pygments' short class names, which the part's stylesheet colours.
+    // Sphinx's directives highlight as Sphinx does, with the same names.
+    options.set(RSTX_OPT_SYNTAX_HIGHLIGHT, RSTX_SYNTAX_HIGHLIGHT_SHORT);
     if (filePath.isEmpty()) {
         return options;
     }

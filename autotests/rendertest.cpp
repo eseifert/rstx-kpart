@@ -23,6 +23,7 @@ private Q_SLOTS:
     void initTestCase();
     void rendersPageForQt();
     void sphinxDirectives();
+    void highlightsCode();
     void rawIsDisabled();
     void includesBelowDocumentDirectory();
     void includesOutsideAreRefused();
@@ -89,6 +90,24 @@ void RenderTest::sphinxDirectives()
     QVERIFY(reports(docutils, QLatin1String("Unknown directive type")));
     // Unlike Sphinx, docutils shows the messages in the page.
     QVERIFY(docutils.html.contains(QLatin1String("Unknown directive type")));
+}
+
+void RenderTest::highlightsCode()
+{
+    // Tokens with Pygments' short class names, in Sphinx's markup and in
+    // docutils', which the part's stylesheet colours.
+    const QByteArray source = ".. code:: python\n\n   def f(): pass  # comment\n";
+    const auto sphinx = RstxRenderer::render(source, QString(), {});
+    QVERIFY(sphinx.html.contains(QLatin1String("<div class=\"highlight\">")));
+    QVERIFY(sphinx.html.contains(QLatin1String("<span class=\"k\">def</span>")));
+    QVERIFY(sphinx.html.contains(QLatin1String("<span class=\"c1\"># comment</span>")));
+
+    RstxRenderer::Settings settings;
+    settings.sphinx = false;
+    const auto docutils = RstxRenderer::render(source, QString(), settings);
+    QVERIFY(docutils.html.contains(QLatin1String("<pre class=\"code python")));
+    QVERIFY(docutils.html.contains(QLatin1String("<span class=\"k\">def</span>")));
+    QVERIFY(docutils.diagnostics.isEmpty());
 }
 
 void RenderTest::rawIsDisabled()

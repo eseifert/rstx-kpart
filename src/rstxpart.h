@@ -97,6 +97,8 @@ private:
     KToggleAction *m_fileInsertionAction;
 
     RstxRenderer::Settings m_settings;
+    /// The page's stylesheet, for the view's palette.
+    QString m_styleSheet;
     /// What is shown, for rerender.
     QByteArray m_source;
     QString m_filePath;

@@ -8,9 +8,15 @@
 
 // KF
 #include <KColorScheme>
+#include <KSyntaxHighlighting/Definition>
+#include <KSyntaxHighlighting/Repository>
+#include <KSyntaxHighlighting/Theme>
 // Qt
 #include <QColor>
 #include <QPalette>
+#include <QStringList>
+
+using KSyntaxHighlighting::Theme;
 
 namespace RstxStyleSheet
 {
@@ -21,6 +27,89 @@ static QColor mix(const QColor &a, const QColor &b, qreal ratio)
     return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * ratio,
                             a.greenF() + (b.greenF() - a.greenF()) * ratio,
                             a.blueF() + (b.blueF() - a.blueF()) * ratio);
+}
+
+/// The classes of Pygments' token types (as rstx writes them with short
+/// class names, docutils' syntax_highlight short) and the styles of Kate's
+/// colour themes they take.
+struct TokenStyle {
+    const char *classes;
+    Theme::TextStyle style;
+};
+static const TokenStyle tokenStyles[] = {
+    {"k kd kp kr ow gp", Theme::Keyword},
+    {"kc no l", Theme::Constant},
+    {"kn nn", Theme::Import},
+    {"kt nc ne", Theme::DataType},
+    {"na nd nl", Theme::Attribute},
+    {"nb bp", Theme::BuiltIn},
+    {"nf fm", Theme::Function},
+    {"nt", Theme::Keyword},
+    {"nv vc vg vi vm py", Theme::Variable},
+    {"ni se esc", Theme::SpecialChar},
+    {"s sa sb dl s2 sh sx s1 ld", Theme::String},
+    {"sc", Theme::Char},
+    {"sd", Theme::Documentation},
+    {"si sr ss", Theme::SpecialString},
+    {"m mi il", Theme::DecVal},
+    {"mb mh mo", Theme::BaseN},
+    {"mf", Theme::Float},
+    {"o", Theme::Operator},
+    {"c ch cm c1 cs go", Theme::Comment},
+    {"cp cpf", Theme::Preprocessor},
+    {"err gr gt", Theme::Error},
+};
+
+/// The selector of the tokens of class @p name: in code as docutils' HTML
+/// writes it (`pre.code`, the code role's `code.code`) and as Sphinx's
+/// does (`div.highlight pre`, rstx's Sphinx dialect).
+static QString codeSelector(const QString &name)
+{
+    return QStringLiteral(".code span.%1, .highlight span.%1").arg(name);
+}
+
+/// The rules for the tokens of highlighted code, in the colours of Kate's
+/// theme for @p palette (Breeze Light or Dark, as in the editor).
+static QString codeRules(const QPalette &palette)
+{
+    const KSyntaxHighlighting::Repository repository;
+    const Theme theme = repository.themeForPalette(palette);
+    QString rules;
+    for (const TokenStyle &token : tokenStyles) {
+        QStringList declarations;
+        if (const QRgb color = theme.textColor(token.style)) {
+            declarations.append(QStringLiteral("color: %1;").arg(QColor(color).name()));
+        }
+        if (theme.isBold(token.style)) {
+            declarations.append(QStringLiteral("font-weight: bold;"));
+        }
+        if (theme.isItalic(token.style)) {
+            declarations.append(QStringLiteral("font-style: italic;"));
+        }
+        if (theme.isUnderline(token.style)) {
+            declarations.append(QStringLiteral("text-decoration: underline;"));
+        }
+        if (declarations.isEmpty()) {
+            continue;
+        }
+        QStringList selectors;
+        for (const QString &name : QString::fromLatin1(token.classes).split(QLatin1Char(' '))) {
+            selectors.append(codeSelector(name));
+        }
+        rules += selectors.join(QLatin1String(", ")) + QLatin1String(" { ") + declarations.join(QLatin1Char(' ')) + QLatin1String(" }\n");
+    }
+    // Kate's themes have no styles for diffs and markup.
+    const KColorScheme scheme(QPalette::Active, KColorScheme::View);
+    rules += QStringLiteral("%1 { color: %2; }\n%3 { color: %4; }\n%5 { font-style: italic; }\n%6, %7, %8 { font-weight: bold; }\n")
+                 .arg(codeSelector(QStringLiteral("gd")),
+                      scheme.foreground(KColorScheme::NegativeText).color().name(),
+                      codeSelector(QStringLiteral("gi")),
+                      scheme.foreground(KColorScheme::PositiveText).color().name(),
+                      codeSelector(QStringLiteral("ge")),
+                      codeSelector(QStringLiteral("gs")),
+                      codeSelector(QStringLiteral("gh")),
+                      codeSelector(QStringLiteral("gu")));
+    return rules;
 }
 
 QString forPalette(const QPalette &palette)
@@ -40,6 +129,7 @@ QString forPalette(const QPalette &palette)
     const QString negativeBox = mix(base, negative, 0.12).name();
 
     // The rules of rstx's QT_CSS, in its order; only the colours differ.
+    // Then those of highlighted code, which QT_CSS leaves to the page.
     return QStringLiteral(
                "table { margin-top: 12px; margin-bottom: 12px; border-color: %1; }\n"
                "p.admonition-title, p.topic-title, p.sidebar-title, p.rubric, p.system-message-title { font-weight: bold; }\n"
@@ -61,7 +151,8 @@ QString forPalette(const QPalette &palette)
                "div.line-block div.line-block { margin-left: 24px; }\n"
                "p.attribution { margin-left: 24px; }\n"
                "table.footnote, table.citation { margin-top: 2px; margin-bottom: 2px; }\n")
-        .arg(border, box, code, negativeBorder, negativeBox, informationBorder, informationBox);
+        .arg(border, box, code, negativeBorder, negativeBox, informationBorder, informationBox)
+        + codeRules(palette);
 }
 
 }

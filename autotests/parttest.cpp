@@ -23,6 +23,8 @@
 #include <QStyle>
 #include <QStyleOption>
 #include <QTemporaryDir>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QTest>
 #include <QTextBrowser>
 
@@ -49,6 +51,7 @@ private Q_SLOTS:
     void noImagesWithoutLocalFile();
     void showsProblems();
     void settingsRerender();
+    void coloursCode();
     void findsText();
 
 private:
@@ -288,6 +291,18 @@ void PartTest::settingsRerender()
     load({});
     QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_sphinx"))->isChecked());
     QVERIFY(!m_part->actionCollection()->action(QStringLiteral("rstx_file_insertion"))->isChecked());
+}
+
+void PartTest::coloursCode()
+{
+    stream(".. code:: python\n\n   x = 1  # comment\n", QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("code.rst"))));
+    QTextCursor cursor = view()->document()->find(QStringLiteral("# comment"));
+    QVERIFY(!cursor.isNull());
+    // The format at a cursor is that of the character before it.
+    cursor.setPosition(cursor.selectionEnd());
+    const QTextCharFormat format = cursor.charFormat();
+    QVERIFY(format.hasProperty(QTextFormat::ForegroundBrush));
+    QVERIFY(format.foreground().color() != view()->palette().color(QPalette::Text));
 }
 
 void PartTest::findsText()

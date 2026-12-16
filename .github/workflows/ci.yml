@@ -37,7 +37,7 @@ jobs:
         run: >-
           dnf install -y --setopt=install_weak_deps=False
           cmake ninja-build gcc-c++ extra-cmake-modules gettext appstream
-          qt6-qtbase-devel kf6-kparts-devel kf6-ki18n-devel kf6-kio-devel kf6-kwidgetsaddons-devel kf6-kconfig-devel
+          qt6-qtbase-devel kf6-kparts-devel kf6-ki18n-devel kf6-kio-devel kf6-kwidgetsaddons-devel kf6-kconfig-devel kf6-syntax-highlighting-devel
       - name: Download rstx's C library
         env:
           RSTX_VERSION: ${{ matrix.rstx }}

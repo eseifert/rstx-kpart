@@ -12,7 +12,7 @@ This repository is deliberately separate from rstx: it keeps the Qt and KDE buil
 
 ## Building
 
-Requirements: CMake 3.16, Extra CMake Modules, Qt 6.7 and KDE Frameworks 6.3 (KParts, KIO, WidgetsAddons, ColorScheme, I18n), and rstx's C library 0.4.1 or later with its `rstx.pc` (from a distribution package, a [release](https://github.com/eseifert/rstx/releases) archive, or built from source with `cargo cinstall -p rstx-capi --profile release-capi --prefix PREFIX --libdir lib`).
+Requirements: CMake 3.16, Extra CMake Modules, Qt 6.7 and KDE Frameworks 6.3 (KParts, KIO, WidgetsAddons, ColorScheme, I18n, SyntaxHighlighting), and rstx's C library 0.4.1 or later with its `rstx.pc` (from a distribution package, a [release](https://github.com/eseifert/rstx/releases) archive, or built from source with `cargo cinstall -p rstx-capi --profile release-capi --prefix PREFIX --libdir lib`).
 
 ```sh
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
@@ -27,7 +27,7 @@ If rstx is not installed where pkg-config looks, set `PKG_CONFIG_PATH=PREFIX/lib
 
 In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), open an `.rst` file and show the Preview sidebar: it renders the document as you type. Konqueror and other KParts hosts offer the part as "reStructuredText View" for `text/x-rst` files.
 
-The part's View menu (in Kate, the menu button of the Preview sidebar) has two settings, which apply to every preview: *Sphinx Directives and Roles* (on by default) renders the directives and roles of Sphinx that make sense in a single document, such as `code-block`, `versionadded` and `:func:`; turned off, only docutils' are known. *Include Files* (on by default) lets directives such as `include` and `literalinclude` read files from the document's folder and below; nothing outside it is ever read, and `raw` is always disabled. Warnings and errors show in a bar above the page. The page takes its colours from the desktop's colour scheme, light or dark.
+The part's View menu (in Kate, the menu button of the Preview sidebar) has two settings, which apply to every preview: *Sphinx Directives and Roles* (on by default) renders the directives and roles of Sphinx that make sense in a single document, such as `code-block`, `versionadded` and `:func:`; turned off, only docutils' are known. *Include Files* (on by default) lets directives such as `include` and `literalinclude` read files from the document's folder and below; nothing outside it is ever read, and `raw` is always disabled. Warnings and errors show in a bar above the page. The page takes its colours from the desktop's colour scheme, light or dark, and highlights code in the colours of Kate's matching theme (Breeze Light or Breeze Dark).
 
 If the part is installed to a prefix outside the system's, add its plugin directory (`KDE_INSTALL_PLUGINDIR`, such as `PREFIX/lib64/qt6/plugins`) to `QT_PLUGIN_PATH` before starting Kate. Kate's Preview takes the first part offered for the document's type, and this one is offered before Okular's and Kate's own for `text/x-rst`.
 
