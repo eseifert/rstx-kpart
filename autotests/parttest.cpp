@@ -235,6 +235,7 @@ void PartTest::showsProblems()
     QCOMPARE(messageWidget->messageType(), KMessageWidget::Error);
     QVERIFY(messageWidget->text().contains(QLatin1String("Line 1: &quot;raw&quot; directive disabled.")));
     QVERIFY(messageWidget->text().contains(QLatin1String("Line 5: Problems with &quot;include&quot;")));
+    QCOMPARE(messageWidget->textFormat(), Qt::RichText);
 
     QByteArray many;
     for (int i = 0; i < 5; ++i) {

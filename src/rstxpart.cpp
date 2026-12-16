@@ -47,6 +47,8 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
     auto *mainLayout = new QVBoxLayout;
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
+    // The messages are escaped; one line would not look like rich text.
+    m_messageWidget->setTextFormat(Qt::RichText);
     m_messageWidget->setWordWrap(true);
     m_messageWidget->setCloseButtonVisible(false);
     m_messageWidget->hide();
