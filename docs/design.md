@@ -22,6 +22,7 @@ Kate's Preview plugin shows live previews of documents through KParts. For Markd
 To make upstreaming possible from the start:
 - CMake with ECM and KF6, following KDE's coding and packaging conventions;
 - REUSE-compliant SPDX headers in every file;
+- messages in the translation domain `rstxpart`, extracted by `src/Messages.sh` for KDE's translation system (scripty), which also translates the plugin's metadata and AppStream file; the build installs the catalogues in `po/` when there are any;
 - LGPL-2.1-or-later, the usual license for KDE plugins (rstx's MIT option is compatible with it).
 
 Long-term, the KPart is proposed to KDE (invent.kde.org, KDE review process).

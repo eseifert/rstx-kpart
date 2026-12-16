@@ -43,6 +43,8 @@ ecm_set_disabled_deprecation_versions(
 add_definitions(-DQT_NO_CONTEXTLESS_CONNECT)
 
 add_subdirectory(src)
+# The translations, which KDE's release scripts put into po/.
+ki18n_install(po)
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
     add_subdirectory(autotests)
