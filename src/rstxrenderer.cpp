@@ -48,6 +48,9 @@ Result render(const QByteArray &source, const QString &filePath, const Settings 
         const rstx::Document document = rstx::parse(std::string_view(source.constData(), source.size()), options);
         rstx::RenderOptions renderOptions;
         renderOptions.set(RSTX_RENDER_PROFILE, RSTX_HTML_PROFILE_QT);
+        // No stylesheet: rstx's has colours for a light background; the
+        // part gives the page one with the colours of the desktop.
+        renderOptions.set(RSTX_RENDER_STYLESHEET_LINKS, std::string_view());
         const std::string html = document.render(RSTX_FORMAT_HTML_PAGE, renderOptions);
         result.html = QString::fromUtf8(html.data(), html.size());
         for (const rstx::Diagnostic &diagnostic : document.diagnostics()) {

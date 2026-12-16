@@ -30,9 +30,12 @@ Q_SIGNALS:
     /// The context menu was asked for at @p globalPos, over the link
     /// @p linkUrl (as written in the page) or none (invalid).
     void contextMenuRequested(QPoint globalPos, const QUrl &linkUrl, bool hasSelection);
+    /// The palette changed, such as with the colour scheme.
+    void paletteChanged();
 
 protected:
     void contextMenuEvent(QContextMenuEvent *event) override;
+    void changeEvent(QEvent *event) override;
 };
 
 #endif

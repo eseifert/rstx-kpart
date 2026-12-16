@@ -23,6 +23,7 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     Widgets
 )
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
+    ColorScheme
     I18n
     KIO
     Parts

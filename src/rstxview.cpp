@@ -44,4 +44,12 @@ void RstxView::contextMenuEvent(QContextMenuEvent *event)
     event->accept();
 }
 
+void RstxView::changeEvent(QEvent *event)
+{
+    QTextBrowser::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange) {
+        Q_EMIT paletteChanged();
+    }
+}
+
 #include "moc_rstxview.cpp"

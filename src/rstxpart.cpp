@@ -11,6 +11,7 @@
 #include "rstxbrowserextension.h"
 #include "rstxdocument.h"
 #include "rstxfindbar.h"
+#include "rstxstylesheet.h"
 #include "rstxview.h"
 // KF
 #include <KActionCollection>
@@ -65,6 +66,8 @@ RstxPart::RstxPart(QWidget *parentWidget, QObject *parent, const KPluginMetaData
 
     connect(m_view, &RstxView::anchorClicked, this, &RstxPart::handleLinkClicked);
     connect(m_view, &RstxView::contextMenuRequested, this, &RstxPart::handleContextMenuRequest);
+    // The page's colours come from the palette.
+    connect(m_view, &RstxView::paletteChanged, this, &RstxPart::rerender);
     connect(m_view, qOverload<const QUrl &>(&RstxView::highlighted), this, &RstxPart::showHoveredLink);
     if (m_modus == BrowserViewModus) {
         connect(m_view, &RstxView::copyAvailable, m_browserExtension, &RstxBrowserExtension::updateCopyAction);
@@ -216,6 +219,8 @@ void RstxPart::showSource(const QByteArray &source, const QString &filePath, con
     m_document->setBaseUrl(baseUrl.adjusted(QUrl::RemoveFilename));
     m_document->setResourceRoot(filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     if (result.error.isEmpty()) {
+        // Before setHtml, which applies it.
+        m_document->setDefaultStyleSheet(RstxStyleSheet::forPalette(m_view->palette()));
         m_document->setHtml(result.html);
     } else {
         m_document->clear();

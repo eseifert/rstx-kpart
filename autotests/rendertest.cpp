@@ -72,6 +72,8 @@ void RenderTest::rendersPageForQt()
     // sectioning elements.
     QVERIFY(result.html.contains(QLatin1String("<table")));
     QVERIFY(!result.html.contains(QLatin1String("<main")));
+    // The part brings the stylesheet, with the desktop's colours.
+    QVERIFY(!result.html.contains(QLatin1String("<style")));
 }
 
 void RenderTest::sphinxDirectives()

@@ -31,6 +31,8 @@ add_library(rstxpart MODULE
     rstxpart.h
     rstxpartfactory.cpp
     rstxpartfactory.h
+    rstxstylesheet.cpp
+    rstxstylesheet.h
     rstxview.cpp
     rstxview.h
 
@@ -38,6 +40,7 @@ add_library(rstxpart MODULE
 )
 target_link_libraries(rstxpart
     rstxrenderer
+    KF6::ColorScheme
     KF6::I18n
     KF6::KIOCore
     KF6::Parts

@@ -37,7 +37,8 @@ struct Diagnostic {
 };
 
 struct Result {
-    /// A whole HTML page, empty if the input was refused.
+    /// A whole HTML page without a stylesheet, empty if the input was
+    /// refused.
     QString html;
     /// The problems of warning level and above. The page shows them too,
     /// except with Sphinx's directives: Sphinx removes them from its pages.
