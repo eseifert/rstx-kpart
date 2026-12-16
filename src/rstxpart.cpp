@@ -92,7 +92,7 @@ void RstxPart::writeSettings()
     KConfigGroup group = settingsGroup();
     group.writeEntry("SphinxDirectives", m_settings.sphinx);
     group.writeEntry("FileInsertion", m_settings.fileInsertion);
-    group.sync();
+    // The configuration is written when the last reference to it goes.
 }
 
 RstxView *RstxPart::view() const
