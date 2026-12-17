@@ -27,8 +27,8 @@ jobs:
         include:
           # The oldest release the part supports (RSTX_MIN_VERSION) and its
           # archive's checksum, from the release's SHA256SUMS.
-          - rstx: 0.4.1
-            sha256: b225f369fd9cea7f663130d28280f692d4a0228d0cfc727ff35722571a5079dd
+          - rstx: 0.4.2
+            sha256: 3c0a38211c4a301259ec9c504fbac0df1998066f6cd0fc156f9634d845eb8d97
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

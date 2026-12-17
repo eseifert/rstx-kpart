@@ -100,12 +100,7 @@ void RenderTest::sphinxProblemsInPage()
 {
     const auto result = RstxRenderer::render("A `b\n", QString(), {});
     QVERIFY(reports(result, QLatin1String("Inline interpreted text or phrase reference start-string without end-string.")));
-#ifdef RSTX_OPT_KEEP_WARNINGS
     QVERIFY(result.html.contains(QLatin1String("class=\"system-message\"")));
-#else
-    // Sphinx removes the messages from its pages, and so does rstx 0.4.1.
-    QVERIFY(!result.html.contains(QLatin1String("class=\"system-message\"")));
-#endif
 }
 
 void RenderTest::highlightsCode()
@@ -121,8 +116,8 @@ void RenderTest::highlightsCode()
     RstxRenderer::Settings settings;
     settings.sphinx = false;
     const auto docutils = RstxRenderer::render(source, QString(), settings);
-    // A <pre> (rstx 0.4.1), or a table around it.
-    QVERIFY(docutils.html.contains(QLatin1String("class=\"code python")));
+    // A padded table around the <pre>.
+    QVERIFY(docutils.html.contains(QLatin1String("<table class=\"code python")));
     QVERIFY(docutils.html.contains(QLatin1String("<span class=\"k\">def</span>")));
     QVERIFY(docutils.diagnostics.isEmpty());
 }

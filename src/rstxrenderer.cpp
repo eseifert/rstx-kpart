@@ -26,16 +26,9 @@ static rstx::Options parseOptions(const QString &filePath, const Settings &setti
     // Pygments' short class names, which the part's stylesheet colours.
     // Sphinx's directives highlight as Sphinx does, with the same names.
     options.set(RSTX_OPT_SYNTAX_HIGHLIGHT, RSTX_SYNTAX_HIGHLIGHT_SHORT);
-#ifdef RSTX_OPT_KEEP_WARNINGS
     // The page shows problems where they are, as with docutils' directives
-    // alone; Sphinx removes them. The rstx releases after 0.4.1 have the
-    // option; a library without it, which a patch release's header would
-    // not tell apart, refuses it, and the messages are left out.
-    try {
-        options.set(RSTX_OPT_KEEP_WARNINGS, 1);
-    } catch (const rstx::Error &) {
-    }
-#endif
+    // alone; Sphinx removes them.
+    options.set(RSTX_OPT_KEEP_WARNINGS, 1);
     if (filePath.isEmpty()) {
         return options;
     }

@@ -7,8 +7,9 @@ project(rstxpart VERSION 0.1.0)
 
 set(QT_MIN_VERSION "6.7.0")
 set(KF_MIN_VERSION "6.3.0")
-# The first release with every function of rstx's C API the part uses.
-set(RSTX_MIN_VERSION "0.4.1")
+# The first release with every function and option of rstx's C API the
+# part uses.
+set(RSTX_MIN_VERSION "0.4.2")
 
 find_package(ECM ${KF_MIN_VERSION} REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
