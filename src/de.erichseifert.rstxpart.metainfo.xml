@@ -32,4 +32,11 @@
     <category>Utility</category>
   </categories>
   <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-17">
+      <description>
+        <p>First release: live previews of reStructuredText files in Kate and other KParts hosts, with Sphinx's directives and roles, sandboxed file insertion and images, problems shown in the page, a find bar, and colours from the desktop's colour scheme.</p>
+      </description>
+    </release>
+  </releases>
 </component>
