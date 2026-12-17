@@ -4,7 +4,7 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: in development.** The KPart renders files and live previews in Kate and follows links, with a find bar; it has not been tried in Konqueror yet. See [docs/design.md](docs/design.md).
+> **Status: in development.** The KPart renders files and live previews in Kate and Konqueror and follows links, with a find bar. See [docs/design.md](docs/design.md).
 
 ![Kate with a reStructuredText file and its preview in the Breeze Dark colour scheme](docs/rstx-kpart-dark.png)
 
@@ -27,7 +27,7 @@ If rstx is not installed where pkg-config looks, set `PKG_CONFIG_PATH=PREFIX/lib
 
 ## Usage
 
-In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), open an `.rst` file and show the Preview sidebar: it renders the document as you type. Konqueror and other KParts hosts offer the part as "reStructuredText View" for `text/x-rst` files.
+In Kate, enable the Preview plugin (Settings → Configure Kate → Plugins), open an `.rst` file and show the Preview sidebar: it renders the document as you type. Konqueror and other KParts hosts offer the part as "reStructuredText View" for `text/x-rst` files. Konqueror opens text files in an external application by default; to show `.rst` files in its window, choose "Show file in embedded viewer" for `text/x-rst` in the Embedding tab of System Settings → File Associations.
 
 The part's View menu (in Kate, the menu button of the Preview sidebar) has two settings, which apply to every preview: *Sphinx Directives and Roles* (on by default) renders the directives and roles of Sphinx that make sense in a single document, such as `code-block`, `versionadded` and `:func:`; turned off, only docutils' are known. *Include Files* (on by default) lets directives such as `include` and `literalinclude` read files from the document's folder and below; nothing outside it is ever read, and `raw` is always disabled. Warnings and errors show in a bar above the page, and where they occur in the page as docutils shows them (with Sphinx's directives only with an rstx newer than 0.4.1). The page takes its colours from the desktop's colour scheme, light or dark, and highlights code in the colours of Kate's matching theme (Breeze Light or Breeze Dark).
 
