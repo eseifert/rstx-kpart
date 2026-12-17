@@ -4,7 +4,9 @@
 
 `rstxpart` is a Qt6/KF6 KParts plugin that renders `.rst` files. Kate's Preview plugin (and any other KParts host, such as Konqueror) can show a live preview of reStructuredText documents with it, the same way KDE's markdownpart does for Markdown. Parsing and rendering happen in rstx, a fast and safe reStructuredText library with a C ABI; this project is the thin KDE integration on top of it.
 
-> **Status: in development.** The KPart renders files and live previews and follows links, with a find bar; it has not been tried in Kate itself yet. See [docs/design.md](docs/design.md).
+> **Status: in development.** The KPart renders files and live previews in Kate and follows links, with a find bar; it has not been tried in Konqueror yet. See [docs/design.md](docs/design.md).
+
+![Kate with a reStructuredText file and its preview in the Breeze Dark colour scheme](docs/rstx-kpart-dark.png)
 
 ## Relation to rstx
 

@@ -22,6 +22,12 @@
   <developer id="de.erichseifert">
     <name>Erich Seifert</name>
   </developer>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Kate's Preview sidebar showing a reStructuredText file</caption>
+      <image>https://raw.githubusercontent.com/eseifert/rstx-kpart/main/docs/rstx-kpart-dark.png</image>
+    </screenshot>
+  </screenshots>
   <categories>
     <category>Utility</category>
   </categories>

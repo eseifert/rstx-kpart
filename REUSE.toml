@@ -14,3 +14,8 @@ SPDX-License-Identifier = "LGPL-2.1-or-later"
 path = ["src/rstxpart.json.in"]
 SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+[[annotations]]
+path = ["docs/*.png"]
+SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
