@@ -121,7 +121,8 @@ void RenderTest::highlightsCode()
     RstxRenderer::Settings settings;
     settings.sphinx = false;
     const auto docutils = RstxRenderer::render(source, QString(), settings);
-    QVERIFY(docutils.html.contains(QLatin1String("<pre class=\"code python")));
+    // A <pre> (rstx 0.4.1), or a table around it.
+    QVERIFY(docutils.html.contains(QLatin1String("class=\"code python")));
     QVERIFY(docutils.html.contains(QLatin1String("<span class=\"k\">def</span>")));
     QVERIFY(docutils.diagnostics.isEmpty());
 }

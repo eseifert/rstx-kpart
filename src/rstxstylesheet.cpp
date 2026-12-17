@@ -129,7 +129,9 @@ QString forPalette(const QPalette &palette)
     const QString negativeBox = mix(base, negative, 0.12).name();
 
     // The rules of rstx's QT_CSS, in its order; only the colours differ.
-    // Then those of highlighted code, which QT_CSS leaves to the page.
+    // rstx 0.4.1 tints the <pre> of code, later versions a padded table
+    // around it: both have a rule. Then those of highlighted code, which
+    // QT_CSS leaves to the page.
     return QStringLiteral(
                "table { margin-top: 12px; margin-bottom: 12px; border-color: %1; }\n"
                "p.admonition-title, p.topic-title, p.sidebar-title, p.rubric, p.system-message-title { font-weight: bold; }\n"
@@ -146,6 +148,10 @@ QString forPalette(const QPalette &palette)
                "table.note, table.hint, table.tip, table.important, table.seealso { border-color: %6; background-color: %7; }\n"
                "th.field-name, th.option, table.docinfo th { padding-right: 12px; }\n"
                "pre.literal-block, pre.doctest-block, pre.code, pre.math, div.highlight pre { background-color: %3; }\n"
+               "table.literal-block, table.doctest-block, table.code, table.math, div.highlight table {\n"
+               "  background-color: %3; margin-top: 12px; margin-bottom: 0px; }\n"
+               "div.highlight { margin-top: 12px; }\n"
+               "div.highlight table { margin-top: 0px; }\n"
                "code, kbd, pre { font-family: monospace; }\n"
                "span.problematic, p.system-message-title { color: %4; }\n"
                "div.line-block div.line-block { margin-left: 24px; }\n"
